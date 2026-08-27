@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Gestão de Vendas</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="cabecalho__conteudo">
+      <div>
+        <h1>Gestão de Vendas</h1>
+        <p>Catálogo, pedidos e relatórios</p>
+      </div>
+      <span id="status-api" class="selo selo--neutro">verificando API...</span>
+    </div>
+
+    <nav class="abas">
+      <button class="aba aba--ativa" data-alvo="catalogo" type="button">Catálogo</button>
+      <button class="aba" data-alvo="carrinho" type="button">
+        Carrinho <span id="contador-carrinho" class="badge">0</span>
+      </button>
+      <button class="aba" data-alvo="pedidos" type="button">Pedidos</button>
+      <button class="aba" data-alvo="admin" type="button">Cadastro</button>
+      <button class="aba" data-alvo="dashboard" type="button">Dashboard</button>
+    </nav>
+  </header>
+
+  <main class="conteudo">
+
+    <section class="painel painel--ativo" id="painel-catalogo">
+      <div class="painel__topo">
+        <h2>Catálogo de Produtos</h2>
+        <div class="filtros">
+          <input type="search" id="filtro-termo" placeholder="Buscar por nome...">
+          <select id="filtro-categoria">
+            <option value="">Todas as categorias</option>
+          </select>
+        </div>
+      </div>
+      <div id="catalogo" class="catalogo" aria-live="polite"></div>
+    </section>
+
+    <section class="painel" id="painel-carrinho">
+      <h2>Carrinho</h2>
+      <div class="colunas">
+        <div>
+          <div id="itens-carrinho" class="lista"></div>
+          <div class="totais" id="totais-carrinho"></div>
+        </div>
+
+        <form id="form-pedido" class="formulario cartao">
+          <h3>Dados da entrega</h3>
+
+          <div class="campo">
+            <label for="cliente">Nome do cliente</label>
+            <input type="text" id="cliente" placeholder="Ex: Maria Souza" required minlength="3">
+          </div>
+
+          <div class="campo-duplo">
+            <div class="campo">
+              <label for="cep">CEP</label>
+              <input type="text" id="cep" inputmode="numeric" maxlength="9" placeholder="01001-000" required>
+            </div>
+            <div class="campo campo--estreito">
+              <label for="numero">Número</label>
+              <input type="text" id="numero" placeholder="123">
+            </div>
+          </div>
+
+          <button type="button" id="btn-buscar-cep" class="botao botao--secundario">Buscar endereço</button>
+          <div id="resultado-cep" class="resultado" hidden></div>
+
+          <div class="campo">
+            <label for="desconto-pedido">Desconto geral (%)</label>
+            <input type="number" id="desconto-pedido" min="0" max="100" step="0.01" value="0">
+          </div>
+
+          <button type="submit" class="botao">Finalizar pedido</button>
+          <div id="resultado-pedido" class="resultado" hidden></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="painel" id="painel-pedidos">
+      <div class="painel__topo">
+        <h2>Pedidos</h2>
+        <button type="button" id="btn-atualizar-pedidos" class="botao botao--secundario">Atualizar</button>
+      </div>
+      <div id="lista-pedidos" class="lista"></div>
+    </section>
+
+    <section class="painel" id="painel-admin">
+      <h2>Cadastro de Produtos</h2>
+      <div class="colunas">
+        <form id="form-produto" class="formulario cartao">
+          <h3 id="titulo-form-produto">Novo produto</h3>
+          <input type="hidden" id="produto-id">
+
+          <div class="campo">
+            <label for="produto-tipo">Tipo</label>
+            <select id="produto-tipo">
+              <option value="produto">Produto comum</option>
+              <option value="perecivel">Perecível</option>
+              <option value="digital">Digital</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="produto-nome">Nome</label>
+            <input type="text" id="produto-nome" required minlength="2" placeholder="Ex: Biscoito Integral 200g">
+          </div>
+
+          <div class="campo-duplo">
+            <div class="campo">
+              <label for="produto-preco">Preço (R$)</label>
+              <input type="number" id="produto-preco" step="0.01" min="0.01" required placeholder="19.90">
+            </div>
+            <div class="campo">
+              <label for="produto-desconto">Desconto (%)</label>
+              <input type="number" id="produto-desconto" step="0.01" min="0" max="100" value="0">
+            </div>
+          </div>
+
+          <div id="campos-fisicos">
+            <div class="campo-duplo">
+              <div class="campo">
+                <label for="produto-categoria">Categoria</label>
+                <select id="produto-categoria"></select>
+              </div>
+              <div class="campo">
+                <label for="produto-estoque">Estoque</label>
+                <input type="number" id="produto-estoque" min="0" step="1" value="0">
+              </div>
+            </div>
+          </div>
+
+          <div class="campo" id="campo-validade" hidden>
+            <label for="produto-validade">Validade</label>
+            <input type="date" id="produto-validade">
+          </div>
+
+          <div id="campos-digitais" hidden>
+            <div class="campo">
+              <label for="produto-url">URL de download</label>
+              <input type="url" id="produto-url" placeholder="https://exemplo.com/arquivo.pdf">
+            </div>
+            <div class="campo">
+              <label for="produto-taxa">Taxa da plataforma (%)</label>
+              <input type="number" id="produto-taxa" min="0" max="100" step="0.01" value="8">
+            </div>
+          </div>
+
+          <div class="acoes">
+            <button type="submit" class="botao">Salvar</button>
+            <button type="button" id="btn-cancelar-edicao" class="botao botao--secundario" hidden>Cancelar edição</button>
+          </div>
+          <div id="resultado-produto" class="resultado" hidden></div>
+        </form>
+
+        <div>
+          <h3>Produtos cadastrados</h3>
+          <div id="lista-admin" class="lista"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="painel" id="painel-dashboard">
+      <div class="painel__topo">
+        <h2>Dashboard de Vendas</h2>
+        <button type="button" id="btn-atualizar-dashboard" class="botao botao--secundario">Atualizar</button>
+      </div>
+      <div id="indicadores" class="indicadores"></div>
+      <div class="colunas">
+        <div class="cartao">
+          <h3>Receita por categoria</h3>
+          <div id="grafico-categorias" class="grafico"></div>
+        </div>
+        <div class="cartao">
+          <h3>Produtos mais vendidos</h3>
+          <div id="ranking-produtos" class="lista"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <p>Sistema de Gestão de Vendas | Atividade 2</p>
+  </footer>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
