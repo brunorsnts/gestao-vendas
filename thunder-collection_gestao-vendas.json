@@ -1,0 +1,382 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "Gestao de Vendas API",
+  "collectionId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+  "dateExported": "2026-08-31T12:00:00.000Z",
+  "version": "1.2",
+  "folders": [
+    {
+      "_id": "f1a2b3c4-0001-4a4a-8a8a-111111111111",
+      "name": "Login e Usuarios",
+      "containerId": "",
+      "created": "2026-08-31T12:00:00.000Z",
+      "sortNum": 10000
+    },
+    {
+      "_id": "f1a2b3c4-0002-4a4a-8a8a-222222222222",
+      "name": "Categorias",
+      "containerId": "",
+      "created": "2026-08-31T12:00:00.000Z",
+      "sortNum": 20000
+    },
+    {
+      "_id": "f1a2b3c4-0003-4a4a-8a8a-333333333333",
+      "name": "Produtos",
+      "containerId": "",
+      "created": "2026-08-31T12:00:00.000Z",
+      "sortNum": 30000
+    },
+    {
+      "_id": "f1a2b3c4-0004-4a4a-8a8a-444444444444",
+      "name": "Carrinho e Favoritos",
+      "containerId": "",
+      "created": "2026-08-31T12:00:00.000Z",
+      "sortNum": 40000
+    },
+    {
+      "_id": "f1a2b3c4-0005-4a4a-8a8a-555555555555",
+      "name": "Pedidos",
+      "containerId": "",
+      "created": "2026-08-31T12:00:00.000Z",
+      "sortNum": 50000
+    }
+  ],
+  "requests": [
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000001",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0001-4a4a-8a8a-111111111111",
+      "name": "Cadastrar usuario",
+      "url": "http://localhost:3000/api/usuarios",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"email\": \"maria@teste.com\",\n  \"senha\": \"senha123\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000002",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0001-4a4a-8a8a-111111111111",
+      "name": "Login",
+      "url": "http://localhost:3000/api/login",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"bruno@teste.com\",\n  \"senha\": \"123456\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000003",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0002-4a4a-8a8a-222222222222",
+      "name": "Listar categorias",
+      "url": "http://localhost:3000/api/categorias",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": []
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000004",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0002-4a4a-8a8a-222222222222",
+      "name": "Criar categoria",
+      "url": "http://localhost:3000/api/categorias",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nome\": \"Bebidas\",\n  \"descricao\": \"Sucos, refrigerantes e agua\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000005",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0002-4a4a-8a8a-222222222222",
+      "name": "Atualizar categoria",
+      "url": "http://localhost:3000/api/categorias/5",
+      "method": "PUT",
+      "sortNum": 30000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"descricao\": \"Bebidas em geral\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000006",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0002-4a4a-8a8a-222222222222",
+      "name": "Excluir categoria",
+      "url": "http://localhost:3000/api/categorias/5",
+      "method": "DELETE",
+      "sortNum": 40000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": []
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000007",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0003-4a4a-8a8a-333333333333",
+      "name": "Listar produtos (paginado)",
+      "url": "http://localhost:3000/api/produtos?pagina=1&limite=5",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": []
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000008",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0003-4a4a-8a8a-333333333333",
+      "name": "Buscar produto por id",
+      "url": "http://localhost:3000/api/produtos/1",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": []
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000009",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0003-4a4a-8a8a-333333333333",
+      "name": "Criar produto",
+      "url": "http://localhost:3000/api/produtos",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nome\": \"Mouse sem fio\",\n  \"preco\": 45.90,\n  \"categoriaId\": 4,\n  \"estoque\": 10,\n  \"desconto\": 0\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000010",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0003-4a4a-8a8a-333333333333",
+      "name": "Atualizar produto",
+      "url": "http://localhost:3000/api/produtos/9",
+      "method": "PUT",
+      "sortNum": 40000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"preco\": 39.90,\n  \"desconto\": 10\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000011",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0003-4a4a-8a8a-333333333333",
+      "name": "Excluir produto",
+      "url": "http://localhost:3000/api/produtos/9",
+      "method": "DELETE",
+      "sortNum": 50000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": []
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000012",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0004-4a4a-8a8a-444444444444",
+      "name": "Ver carrinho",
+      "url": "http://localhost:3000/api/carrinho/1",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": []
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000013",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0004-4a4a-8a8a-444444444444",
+      "name": "Adicionar ao carrinho",
+      "url": "http://localhost:3000/api/carrinho/1/itens",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"produtoId\": 1,\n  \"quantidade\": 2\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000014",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0004-4a4a-8a8a-444444444444",
+      "name": "Mudar quantidade no carrinho",
+      "url": "http://localhost:3000/api/carrinho/1/itens/1",
+      "method": "PUT",
+      "sortNum": 30000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"quantidade\": 3\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000015",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0004-4a4a-8a8a-444444444444",
+      "name": "Adicionar favorito",
+      "url": "http://localhost:3000/api/favoritos",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"usuarioId\": 1,\n  \"produtoId\": 8\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000016",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0004-4a4a-8a8a-444444444444",
+      "name": "Listar favoritos",
+      "url": "http://localhost:3000/api/favoritos/1",
+      "method": "GET",
+      "sortNum": 50000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": []
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000017",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0005-4a4a-8a8a-555555555555",
+      "name": "Criar pedido com o carrinho do usuario",
+      "url": "http://localhost:3000/api/pedidos",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"usuarioId\": 1,\n  \"endereco\": \"Praca da Se - Sao Paulo/SP\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000018",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0005-4a4a-8a8a-555555555555",
+      "name": "Criar pedido informando os itens",
+      "url": "http://localhost:3000/api/pedidos",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"cliente\": \"Maria Souza\",\n  \"endereco\": \"Rua Nova, 45\",\n  \"itens\": [\n    { \"produtoId\": 1, \"quantidade\": 2 },\n    { \"produtoId\": 4, \"quantidade\": 1 }\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000019",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0005-4a4a-8a8a-555555555555",
+      "name": "Listar pedidos",
+      "url": "http://localhost:3000/api/pedidos",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": []
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000020",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0005-4a4a-8a8a-555555555555",
+      "name": "Atualizar status do pedido",
+      "url": "http://localhost:3000/api/pedidos/1/status",
+      "method": "PATCH",
+      "sortNum": 40000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"status\": \"pago\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa000001-1111-4b4b-9c9c-000000000021",
+      "colId": "9b1c2f60-4a3d-4e2b-9c1a-7f5e8d2b6a10",
+      "containerId": "f1a2b3c4-0005-4a4a-8a8a-555555555555",
+      "name": "Excluir pedido",
+      "url": "http://localhost:3000/api/pedidos/1",
+      "method": "DELETE",
+      "sortNum": 50000,
+      "created": "2026-08-31T12:00:00.000Z",
+      "modified": "2026-08-31T12:00:00.000Z",
+      "headers": []
+    }
+  ]
+}

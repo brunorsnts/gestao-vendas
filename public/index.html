@@ -20,7 +20,12 @@
   <main>
     <section id="aba-catalogo" class="aba ativa">
       <h2>Catálogo</h2>
-      <input type="text" id="busca" placeholder="Buscar produto...">
+      <div class="filtros">
+        <input type="text" id="busca" placeholder="Buscar produto...">
+        <select id="filtro-categoria">
+          <option value="">Todas as categorias</option>
+        </select>
+      </div>
       <div id="lista-catalogo" class="grade"></div>
     </section>
 
@@ -63,7 +68,7 @@
         <input type="number" id="preco" step="0.01" min="0.01" required>
 
         <label>Categoria</label>
-        <input type="text" id="categoria" required>
+        <select id="categoria" required></select>
 
         <label>Estoque</label>
         <input type="number" id="estoque" min="0" value="0">
@@ -77,6 +82,17 @@
         </div>
       </form>
       <p id="msg-produto" class="mensagem"></p>
+
+      <h3>Categorias</h3>
+      <form id="form-categoria" class="form-menor">
+        <label>Nome</label>
+        <input type="text" id="categoria-nome" required minlength="2">
+        <label>Descrição</label>
+        <input type="text" id="categoria-descricao">
+        <button type="submit" class="btn-principal">Adicionar categoria</button>
+      </form>
+      <p id="msg-categoria" class="mensagem"></p>
+      <div id="lista-categorias" class="lista-categorias"></div>
 
       <h3>Produtos cadastrados</h3>
       <table id="tabela-produtos">
@@ -97,7 +113,7 @@
   </main>
 
   <footer>
-    <p>Atividade 3 - Análise e Desenvolvimento de Sistemas</p>
+    <p>Sistema de Gestão de Vendas - Análise e Desenvolvimento de Sistemas</p>
   </footer>
 
   <script src="js/app.js"></script>

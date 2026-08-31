@@ -3,7 +3,7 @@
     "id": 1,
     "nome": "Arroz 5kg",
     "preco": 28.9,
-    "categoria": "Alimentos",
+    "categoriaId": 1,
     "estoque": 40,
     "desconto": 0
   },
@@ -11,7 +11,7 @@
     "id": 2,
     "nome": "Feijão 1kg",
     "preco": 9.8,
-    "categoria": "Alimentos",
+    "categoriaId": 1,
     "estoque": 60,
     "desconto": 0
   },
@@ -19,7 +19,7 @@
     "id": 3,
     "nome": "Óleo de Soja 900ml",
     "preco": 8.5,
-    "categoria": "Alimentos",
+    "categoriaId": 1,
     "estoque": 35,
     "desconto": 15
   },
@@ -27,7 +27,7 @@
     "id": 4,
     "nome": "Detergente 500ml",
     "preco": 3.2,
-    "categoria": "Limpeza",
+    "categoriaId": 2,
     "estoque": 80,
     "desconto": 0
   },
@@ -35,7 +35,7 @@
     "id": 5,
     "nome": "Sabão em Pó 1kg",
     "preco": 14.5,
-    "categoria": "Limpeza",
+    "categoriaId": 2,
     "estoque": 25,
     "desconto": 10
   },
@@ -43,7 +43,7 @@
     "id": 6,
     "nome": "Caderno 96 folhas",
     "preco": 12.9,
-    "categoria": "Papelaria",
+    "categoriaId": 3,
     "estoque": 50,
     "desconto": 0
   },
@@ -51,7 +51,7 @@
     "id": 7,
     "nome": "Caneta Azul",
     "preco": 2.5,
-    "categoria": "Papelaria",
+    "categoriaId": 3,
     "estoque": 200,
     "desconto": 0
   },
@@ -59,7 +59,7 @@
     "id": 8,
     "nome": "Fone de Ouvido",
     "preco": 59.9,
-    "categoria": "Eletrônicos",
+    "categoriaId": 4,
     "estoque": 15,
     "desconto": 5
   }

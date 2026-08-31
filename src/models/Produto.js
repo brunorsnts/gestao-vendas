@@ -4,11 +4,11 @@ const path = require('path');
 const arquivo = path.join(__dirname, '..', '..', 'data', 'produtos.json');
 
 class Produto {
-  constructor(id, nome, preco, categoria, estoque, desconto) {
+  constructor(id, nome, preco, categoriaId, estoque, desconto) {
     this.id = id;
     this.nome = nome;
     this.preco = preco;
-    this.categoria = categoria;
+    this.categoriaId = categoriaId;
     this.estoque = estoque;
     this.desconto = desconto;
   }
@@ -23,7 +23,7 @@ class Produto {
       return [];
     }
     const dados = JSON.parse(fs.readFileSync(arquivo, 'utf-8'));
-    return dados.map(p => new Produto(p.id, p.nome, p.preco, p.categoria, p.estoque, p.desconto));
+    return dados.map(p => new Produto(p.id, p.nome, p.preco, p.categoriaId, p.estoque, p.desconto));
   }
 
   static salvarTodos(produtos) {

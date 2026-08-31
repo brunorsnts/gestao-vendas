@@ -62,10 +62,23 @@ h3 {
   margin: 20px 0 10px;
 }
 
-#busca {
-  width: 100%;
-  padding: 10px;
+.filtros {
+  display: flex;
+  gap: 10px;
   margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+#busca {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+#filtro-categoria {
+  padding: 10px;
   border: 1px solid #ccc;
   border-radius: 4px;
 }
@@ -275,6 +288,37 @@ td button {
   padding: 6px;
   border: 1px solid #ccc;
   border-radius: 4px;
+}
+
+.form-menor {
+  max-width: 350px;
+}
+
+.lista-categorias {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.chip-categoria {
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 15px;
+  padding: 5px 12px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip-categoria button {
+  background: none;
+  border: none;
+  color: #c0392b;
+  padding: 0;
+  font-weight: bold;
+  cursor: pointer;
 }
 
 #total-carrinho {

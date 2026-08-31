@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "nome": "Alimentos",
+    "descricao": "Produtos alimentícios em geral"
+  },
+  {
+    "id": 2,
+    "nome": "Limpeza",
+    "descricao": "Produtos de limpeza doméstica"
+  },
+  {
+    "id": 3,
+    "nome": "Papelaria",
+    "descricao": "Materiais escolares e de escritório"
+  },
+  {
+    "id": 4,
+    "nome": "Eletrônicos",
+    "descricao": "Aparelhos e acessórios eletrônicos"
+  }
+]

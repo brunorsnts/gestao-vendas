@@ -1,23 +1,32 @@
-# Sistema de Gestão de Vendas | Atividade 3
+# Sistema de Gestão de Vendas | Atividade 4
 
-Continuação do sistema das atividades anteriores. Nesta terceira parte o projeto
-virou uma API REST completa feita com Node.js e Express, organizada no padrão
-MVC (Model - View - Controller), com CRUD completo de produtos e de pedidos.
-Os dados continuam salvos em arquivos JSON na pasta `data/`.
+Continuação do sistema das atividades anteriores. Nesta etapa a API ganhou
+categorias, usuários com login, carrinho e favoritos por usuário, paginação,
+mais validações e documentação com Swagger. Os dados continuam salvos em
+arquivos JSON na pasta `data/` e o projeto segue o padrão MVC.
 
-## O que mudou desde a Atividade 2
+## O que mudou desde a Atividade 3
 
-- O projeto foi reorganizado no padrão MVC: agora existem as pastas `models`,
-  `controllers` e `routes`, e a pasta `public` funciona como a View.
-- O CRUD ficou completo: antes só dava para cadastrar e listar, agora também dá
-  para **atualizar** e **excluir** produtos e pedidos, tanto pela API quanto
-  pela tela.
-- Os pedidos ganharam status (pendente, pago, enviado, entregue, cancelado) que
-  pode ser alterado pela tela de pedidos.
-- Quando um pedido é excluído, os itens dele voltam para o estoque.
-- O front-end foi refeito para consumir todas as rotas novas com `fetch`.
-- Adicionado o nodemon para reiniciar o servidor sozinho durante o
-  desenvolvimento (`npm run dev`).
+- **CRUD de categorias** integrado com produtos: agora o produto guarda um
+  `categoriaId`, a API valida se a categoria existe e não deixa excluir
+  categoria que ainda tem produtos.
+- **Usuários e login**: cadastro com validação de nome, e-mail e senha,
+  e rota `/api/login` que devolve um token.
+- **Carrinho por usuário**: agora o carrinho também existe no back-end, com
+  rotas para ver, adicionar, mudar quantidade, remover item e esvaziar.
+- **Favoritos por usuário**: adicionar, listar e remover.
+- **Pedido a partir do carrinho**: criando um pedido só com o `usuarioId`,
+  a API usa os itens do carrinho dele e depois esvazia o carrinho.
+- **Rota própria de status**: `PATCH /api/pedidos/:id/status`, com regra de
+  que pedido entregue ou cancelado não muda mais.
+- **Paginação** na listagem de produtos e pedidos (`?pagina=1&limite=5`) e
+  filtros por nome e categoria.
+- **Mais validações**: tipos (número, inteiro, string), faixas (desconto 0 a
+  100), arrays (itens do pedido precisam ser uma lista de objetos), e-mail
+  com formato válido etc.
+- **Swagger** documentando todos os endpoints em `/api-docs`.
+- **Collection do Thunder Client** com exemplos prontos de requisição.
+- **Checklist de testes manuais** em `docs/testes-manuais.md`.
 
 ## Como rodar
 
@@ -28,36 +37,50 @@ npm install
 npm start
 ```
 
-Depois é só abrir <http://localhost:3000> no navegador. O front-end já é servido
-pelo próprio Express, então não precisa subir nada separado.
+- Front-end: <http://localhost:3000>
+- Documentação Swagger: <http://localhost:3000/api-docs>
 
-Para desenvolver com reinício automático:
+Para desenvolver com reinício automático: `npm run dev` (nodemon).
 
-```bash
-npm run dev
-```
+Usuário de teste que já vem cadastrado: `bruno@teste.com` / senha `123456`.
+
+O CORS já está habilitado no `server.js` (`app.use(cors())`), então a API
+aceita requisições de outras origens, tipo um front-end rodando em outra porta.
 
 ## Estrutura do projeto (MVC)
 
 ```
 gestao-vendas/
-├── server.js                        ponto de entrada, configura o Express
-├── data/                            "banco de dados" em JSON
+├── server.js                          ponto de entrada, Express, CORS e Swagger
+├── thunder-collection_gestao-vendas.json   collection para importar no Thunder Client
+├── docs/
+│   └── testes-manuais.md              checklist de testes manuais
+├── data/                              "banco de dados" em JSON
+│   ├── categorias.json
 │   ├── produtos.json
+│   ├── usuarios.json
+│   ├── carrinhos.json
+│   ├── favoritos.json
 │   └── pedidos.json
 ├── src/
-│   ├── models/                      Model: classes e acesso aos arquivos JSON
+│   ├── swagger.js                     especificação OpenAPI da API
+│   ├── models/                        Model: classes e acesso aos arquivos JSON
+│   │   ├── Categoria.js
 │   │   ├── Produto.js
+│   │   ├── Usuario.js
+│   │   ├── Carrinho.js
+│   │   ├── Favorito.js
 │   │   └── Pedido.js
-│   ├── controllers/                 Controller: regras e respostas da API
+│   ├── controllers/                   Controller: regras e respostas da API
+│   │   ├── categoriaController.js
 │   │   ├── produtoController.js
+│   │   ├── usuarioController.js
+│   │   ├── carrinhoController.js
+│   │   ├── favoritoController.js
 │   │   ├── pedidoController.js
 │   │   └── cepController.js
-│   └── routes/                      rotas da API
-│       ├── produtoRoutes.js
-│       ├── pedidoRoutes.js
-│       └── cepRoutes.js
-└── public/                          View: front-end
+│   └── routes/                        rotas da API
+└── public/                            View: front-end
     ├── index.html
     ├── css/style.css
     └── js/app.js
@@ -65,107 +88,98 @@ gestao-vendas/
 
 ## Endpoints da API
 
-Todas as respostas são em JSON.
+A lista completa, com todos os schemas e exemplos, está no Swagger
+(<http://localhost:3000/api-docs>). Resumo:
+
+### Categorias
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| GET | `/api/categorias` | lista as categorias |
+| GET | `/api/categorias/:id` | busca uma categoria |
+| GET | `/api/categorias/:id/produtos` | lista os produtos da categoria |
+| POST | `/api/categorias` | cadastra (nome único) |
+| PUT | `/api/categorias/:id` | atualiza |
+| DELETE | `/api/categorias/:id` | exclui (só se não tiver produtos) |
 
 ### Produtos
 
 | Método | Rota | O que faz |
 | --- | --- | --- |
-| GET | `/api/produtos` | lista todos os produtos |
-| GET | `/api/produtos/:id` | busca um produto pelo id |
-| POST | `/api/produtos` | cadastra um produto |
-| PUT | `/api/produtos/:id` | atualiza um produto |
-| DELETE | `/api/produtos/:id` | exclui um produto |
+| GET | `/api/produtos` | lista; aceita `?nome=`, `?categoriaId=`, `?pagina=` e `?limite=` |
+| GET | `/api/produtos/:id` | busca um produto |
+| POST | `/api/produtos` | cadastra (valida a categoria) |
+| PUT | `/api/produtos/:id` | atualiza (pode mandar só alguns campos) |
+| DELETE | `/api/produtos/:id` | exclui |
 
-Exemplo de cadastro:
-
-```
-POST /api/produtos
-Content-Type: application/json
-
-{
-  "nome": "Mouse sem fio",
-  "preco": 45.90,
-  "categoria": "Eletrônicos",
-  "estoque": 10,
-  "desconto": 0
-}
-```
-
-Resposta (201):
+Com paginação a resposta vira um objeto:
 
 ```json
 {
-  "id": 9,
-  "nome": "Mouse sem fio",
-  "preco": 45.9,
-  "categoria": "Eletrônicos",
-  "estoque": 10,
-  "desconto": 0,
-  "precoFinal": 45.9
+  "pagina": 1,
+  "limite": 5,
+  "total": 8,
+  "totalPaginas": 2,
+  "produtos": [ ... ]
 }
 ```
 
-Exemplo de atualização (pode mandar só os campos que quer mudar):
+### Usuários e Login
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| GET | `/api/usuarios` | lista (sem mostrar a senha) |
+| GET | `/api/usuarios/:id` | busca um usuário |
+| POST | `/api/usuarios` | cadastra (e-mail único, senha mínima de 6) |
+| PUT | `/api/usuarios/:id` | atualiza |
+| DELETE | `/api/usuarios/:id` | exclui |
+| POST | `/api/login` | login com e-mail e senha, devolve um token |
+
+Exemplo de login:
 
 ```
-PUT /api/produtos/9
-Content-Type: application/json
-
-{ "preco": 39.90, "desconto": 10 }
+POST /api/login
+{ "email": "bruno@teste.com", "senha": "123456" }
 ```
+
+```json
+{
+  "mensagem": "Login realizado com sucesso",
+  "usuario": { "id": 1, "nome": "Bruno", "email": "bruno@teste.com" },
+  "token": "YnJ1bm9AdGVzdGUuY29tOjE3..."
+}
+```
+
+### Carrinho (por usuário)
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| GET | `/api/carrinho/:usuarioId` | mostra o carrinho com subtotais e total |
+| POST | `/api/carrinho/:usuarioId/itens` | adiciona um produto (`produtoId`, `quantidade`) |
+| PUT | `/api/carrinho/:usuarioId/itens/:produtoId` | muda a quantidade |
+| DELETE | `/api/carrinho/:usuarioId/itens/:produtoId` | remove um item |
+| DELETE | `/api/carrinho/:usuarioId` | esvazia o carrinho |
+
+### Favoritos (por usuário)
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| GET | `/api/favoritos/:usuarioId` | lista os favoritos |
+| POST | `/api/favoritos` | adiciona (`usuarioId`, `produtoId`) |
+| DELETE | `/api/favoritos/:usuarioId/:produtoId` | remove |
 
 ### Pedidos
 
 | Método | Rota | O que faz |
 | --- | --- | --- |
-| GET | `/api/pedidos` | lista todos os pedidos |
-| GET | `/api/pedidos/:id` | busca um pedido pelo id |
-| POST | `/api/pedidos` | cria um pedido (e baixa o estoque) |
-| PUT | `/api/pedidos/:id` | atualiza o status, cliente ou endereço |
-| DELETE | `/api/pedidos/:id` | exclui o pedido (devolve os itens ao estoque) |
+| GET | `/api/pedidos` | lista; aceita `?pagina=` e `?limite=` |
+| GET | `/api/pedidos/:id` | busca um pedido |
+| POST | `/api/pedidos` | cria com itens no body, ou só com `usuarioId` para usar o carrinho |
+| PUT | `/api/pedidos/:id` | atualiza cliente, endereço ou status |
+| PATCH | `/api/pedidos/:id/status` | muda só o status (entregue/cancelado não muda mais) |
+| DELETE | `/api/pedidos/:id` | exclui e devolve os itens ao estoque |
 
-Exemplo de criação:
-
-```
-POST /api/pedidos
-Content-Type: application/json
-
-{
-  "cliente": "Maria Souza",
-  "endereco": "Praça da Sé - São Paulo/SP",
-  "itens": [
-    { "produtoId": 1, "quantidade": 2 },
-    { "produtoId": 4, "quantidade": 1 }
-  ]
-}
-```
-
-Resposta (201):
-
-```json
-{
-  "id": 1,
-  "cliente": "Maria Souza",
-  "endereco": "Praça da Sé - São Paulo/SP",
-  "itens": [
-    { "produtoId": 1, "nome": "Arroz 5kg", "precoUnitario": 28.9, "quantidade": 2, "subtotal": 57.8 },
-    { "produtoId": 4, "nome": "Detergente 500ml", "precoUnitario": 3.2, "quantidade": 1, "subtotal": 3.2 }
-  ],
-  "total": 61,
-  "status": "pendente",
-  "data": "2026-08-31T11:34:06.275Z"
-}
-```
-
-Exemplo de mudança de status:
-
-```
-PUT /api/pedidos/1
-Content-Type: application/json
-
-{ "status": "pago" }
-```
+Status possíveis: `pendente`, `pago`, `enviado`, `entregue`, `cancelado`.
 
 ### CEP
 
@@ -173,24 +187,25 @@ Content-Type: application/json
 | --- | --- | --- |
 | GET | `/api/cep/:cep` | consulta o endereço na ViaCEP |
 
-Quando algo dá errado a API responde com o código HTTP certo e um JSON no
-formato `{ "erro": "mensagem explicando" }` (400 para dados inválidos e 404
-quando não encontra).
+Quando algo dá errado a API responde com o código HTTP certo (400, 401 ou 404)
+e um JSON no formato `{ "erro": "mensagem explicando" }`.
+
+## Documentação e testes
+
+- **Swagger**: com o servidor rodando, abrir <http://localhost:3000/api-docs>.
+  Dá para testar todas as rotas por ali mesmo, com os schemas e exemplos.
+- **Thunder Client**: no VS Code, abrir o Thunder Client → Collections →
+  Import → escolher o arquivo `thunder-collection_gestao-vendas.json`. A
+  collection tem exemplos de login, criar produto, adicionar ao carrinho,
+  criar pedido e o resto do CRUD.
+- **Testes manuais**: o roteiro completo com 60 casos (campos obrigatórios,
+  tipos, status codes) está em [`docs/testes-manuais.md`](docs/testes-manuais.md).
 
 ## Front-end
 
-O front-end (pasta `public`) tem quatro telas:
-
-- **Catálogo**: lista os produtos com busca por nome e botão de adicionar ao
-  carrinho.
-- **Carrinho**: mostra os itens escolhidos, permite mudar a quantidade e
-  finalizar o pedido informando o cliente e o CEP.
-- **Pedidos**: lista os pedidos feitos, permite mudar o status e excluir.
-- **Gerenciar Produtos**: formulário de cadastro/edição e tabela com todos os
-  produtos, com botões de editar e excluir.
-
-Tudo é feito chamando a API com `fetch`, então qualquer alteração aparece na
-tela logo em seguida.
+O front-end (pasta `public`) consome a API com `fetch` e tem quatro telas:
+Catálogo (com busca e filtro por categoria), Carrinho, Pedidos (mudar status
+e excluir) e Gerenciar Produtos (CRUD de produtos e de categorias).
 
 ## Vídeo de apresentação
 

@@ -7,6 +7,7 @@ router.get('/', pedidoController.listar);
 router.get('/:id', pedidoController.buscarPorId);
 router.post('/', pedidoController.criar);
 router.put('/:id', pedidoController.atualizar);
+router.patch('/:id/status', pedidoController.atualizarStatus);
 router.delete('/:id', pedidoController.deletar);
 
 module.exports = router;

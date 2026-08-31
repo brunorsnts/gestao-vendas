@@ -1,6 +1,7 @@
 const API = '/api';
 
 let produtos = [];
+let categorias = [];
 let carrinho = [];
 let enderecoAtual = '';
 
@@ -22,6 +23,73 @@ botoesAba.forEach(botao => {
   });
 });
 
+// ----- categorias -----
+
+async function carregarCategorias() {
+  const resposta = await fetch(API + '/categorias');
+  categorias = await resposta.json();
+
+  const filtro = document.getElementById('filtro-categoria');
+  const selectForm = document.getElementById('categoria');
+  filtro.innerHTML = '<option value="">Todas as categorias</option>';
+  selectForm.innerHTML = '';
+
+  categorias.forEach(c => {
+    filtro.innerHTML += '<option value="' + c.id + '">' + c.nome + '</option>';
+    selectForm.innerHTML += '<option value="' + c.id + '">' + c.nome + '</option>';
+  });
+
+  const lista = document.getElementById('lista-categorias');
+  lista.innerHTML = '';
+  categorias.forEach(c => {
+    const chip = document.createElement('span');
+    chip.className = 'chip-categoria';
+    chip.textContent = c.nome + ' ';
+
+    const btn = document.createElement('button');
+    btn.textContent = 'x';
+    btn.title = 'Excluir categoria';
+    btn.addEventListener('click', async () => {
+      if (!confirm('Excluir a categoria "' + c.nome + '"?')) return;
+      const resp = await fetch(API + '/categorias/' + c.id, { method: 'DELETE' });
+      const dados = await resp.json();
+      const msg = document.getElementById('msg-categoria');
+      msg.textContent = resp.ok ? dados.mensagem : dados.erro;
+      msg.className = resp.ok ? 'mensagem sucesso' : 'mensagem erro';
+      carregarCategorias();
+    });
+
+    chip.appendChild(btn);
+    lista.appendChild(chip);
+  });
+}
+
+document.getElementById('form-categoria').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const msg = document.getElementById('msg-categoria');
+
+  const resposta = await fetch(API + '/categorias', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      nome: document.getElementById('categoria-nome').value,
+      descricao: document.getElementById('categoria-descricao').value
+    })
+  });
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    msg.textContent = dados.erro;
+    msg.className = 'mensagem erro';
+    return;
+  }
+
+  msg.textContent = 'Categoria "' + dados.nome + '" criada!';
+  msg.className = 'mensagem sucesso';
+  document.getElementById('form-categoria').reset();
+  carregarCategorias();
+});
+
 // ----- catálogo -----
 
 async function carregarProdutos() {
@@ -41,10 +109,14 @@ function formatarPreco(valor) {
 
 function mostrarCatalogo() {
   const busca = document.getElementById('busca').value.toLowerCase();
+  const categoriaFiltro = document.getElementById('filtro-categoria').value;
   const lista = document.getElementById('lista-catalogo');
   lista.innerHTML = '';
 
-  const filtrados = produtos.filter(p => p.nome.toLowerCase().includes(busca));
+  let filtrados = produtos.filter(p => p.nome.toLowerCase().includes(busca));
+  if (categoriaFiltro) {
+    filtrados = filtrados.filter(p => p.categoriaId === Number(categoriaFiltro));
+  }
 
   if (filtrados.length === 0) {
     lista.innerHTML = '<p>Nenhum produto encontrado.</p>';
@@ -80,6 +152,7 @@ function mostrarCatalogo() {
 }
 
 document.getElementById('busca').addEventListener('input', mostrarCatalogo);
+document.getElementById('filtro-categoria').addEventListener('change', mostrarCatalogo);
 
 // ----- carrinho -----
 
@@ -359,7 +432,7 @@ function preencherFormulario(p) {
   document.getElementById('produto-id').value = p.id;
   document.getElementById('nome').value = p.nome;
   document.getElementById('preco').value = p.preco;
-  document.getElementById('categoria').value = p.categoria;
+  document.getElementById('categoria').value = p.categoriaId;
   document.getElementById('estoque').value = p.estoque;
   document.getElementById('desconto').value = p.desconto;
   document.getElementById('btn-cancelar').classList.remove('escondido');
@@ -382,7 +455,7 @@ document.getElementById('form-produto').addEventListener('submit', async (evento
   const produto = {
     nome: document.getElementById('nome').value,
     preco: Number(document.getElementById('preco').value),
-    categoria: document.getElementById('categoria').value,
+    categoriaId: Number(document.getElementById('categoria').value),
     estoque: Number(document.getElementById('estoque').value),
     desconto: Number(document.getElementById('desconto').value)
   };
@@ -416,5 +489,6 @@ document.getElementById('form-produto').addEventListener('submit', async (evento
 
 // ----- início -----
 
+carregarCategorias();
 carregarProdutos();
 mostrarCarrinho();

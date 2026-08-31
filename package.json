@@ -1,7 +1,7 @@
 {
   "name": "sistema-gestao-vendas",
-  "version": "3.0.0",
-  "description": "Sistema de Gestao de Vendas - Atividade 3 (API REST com CRUD completo)",
+  "version": "4.0.0",
+  "description": "Sistema de Gestao de Vendas - Atividade 4 (categorias, usuarios, carrinho, favoritos e Swagger)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -11,7 +11,8 @@
   "license": "MIT",
   "dependencies": {
     "cors": "^2.8.5",
-    "express": "^4.19.2"
+    "express": "^4.19.2",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
     "nodemon": "^3.1.0"
