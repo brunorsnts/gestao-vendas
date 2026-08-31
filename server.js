@@ -1,12 +1,22 @@
-import { criarApp } from './src/app.js';
-import { PORTA } from './src/config.js';
-import { carregarDadosIniciais } from './src/seed.js';
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
 
-await carregarDadosIniciais();
+const produtoRoutes = require('./src/routes/produtoRoutes');
+const pedidoRoutes = require('./src/routes/pedidoRoutes');
+const cepRoutes = require('./src/routes/cepRoutes');
 
-const app = criarApp();
+const app = express();
+const PORT = 3000;
 
-app.listen(PORTA, () => {
-  console.log(`Servidor rodando em http://localhost:${PORTA}`);
-  console.log('Para encerrar, pressione Ctrl + C');
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.use('/api/produtos', produtoRoutes);
+app.use('/api/pedidos', pedidoRoutes);
+app.use('/api/cep', cepRoutes);
+
+app.listen(PORT, () => {
+  console.log('Servidor rodando em http://localhost:' + PORT);
 });

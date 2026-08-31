@@ -1,273 +1,197 @@
-# Sistema de Gestão de Vendas | Atividade 2
+# Sistema de Gestão de Vendas | Atividade 3
 
-Continuação do sistema entregue na Atividade 1. Antes o projeto era só front-end,
-com um array fixo de produtos dentro de um arquivo JavaScript. Agora ele tem um
-back-end em Node.js com Express, classes com herança e polimorfismo, os dados
-gravados em arquivos JSON e as operações externas feitas com async/await.
+Continuação do sistema das atividades anteriores. Nesta terceira parte o projeto
+virou uma API REST completa feita com Node.js e Express, organizada no padrão
+MVC (Model - View - Controller), com CRUD completo de produtos e de pedidos.
+Os dados continuam salvos em arquivos JSON na pasta `data/`.
 
-## O que mudou desde a Atividade 1
+## O que mudou desde a Atividade 2
 
-| | Atividade 1 | Atividade 2 |
-| --- | --- | --- |
-| Estrutura | só front-end, abrindo o index.html | front-end + back-end Node.js/Express |
-| Dados | array fixo em `js/produtos.js` | `data/produtos.json` e `data/pedidos.json` |
-| Produtos | objetos simples | classes `Produto`, `ProdutoPerecivel` e `ProdutoDigital` |
-| Pedidos | não existiam | classes `Pedido` e `ItemPedido`, com histórico salvo em JSON |
-| Consulta de CEP | o navegador chamava a ViaCEP | o back-end chama a ViaCEP e valida antes |
-| Cadastro | não existia | cadastro pela web e pelo terminal |
+- O projeto foi reorganizado no padrão MVC: agora existem as pastas `models`,
+  `controllers` e `routes`, e a pasta `public` funciona como a View.
+- O CRUD ficou completo: antes só dava para cadastrar e listar, agora também dá
+  para **atualizar** e **excluir** produtos e pedidos, tanto pela API quanto
+  pela tela.
+- Os pedidos ganharam status (pendente, pago, enviado, entregue, cancelado) que
+  pode ser alterado pela tela de pedidos.
+- Quando um pedido é excluído, os itens dele voltam para o estoque.
+- O front-end foi refeito para consumir todas as rotas novas com `fetch`.
+- Adicionado o nodemon para reiniciar o servidor sozinho durante o
+  desenvolvimento (`npm run dev`).
 
 ## Como rodar
 
-Precisa do Node.js 18 ou mais novo (o projeto usa o `fetch` nativo).
+Precisa do Node.js 18 ou mais novo.
 
 ```bash
-cd sistema-gestao-vendas
 npm install
 npm start
 ```
 
-Depois é só abrir <http://localhost:3000>. Na primeira execução o sistema cria
-sozinho os arquivos `data/produtos.json` e `data/pedidos.json` com um catálogo
-de exemplo.
+Depois é só abrir <http://localhost:3000> no navegador. O front-end já é servido
+pelo próprio Express, então não precisa subir nada separado.
 
-Outros comandos:
+Para desenvolver com reinício automático:
 
-| Comando | O que faz |
-| --- | --- |
-| `npm start` | sobe o servidor na porta 3000 |
-| `npm run dev` | sobe o servidor recarregando a cada alteração |
-| `npm run cli` | abre o menu do sistema no terminal |
-| `npm test` | roda os testes automatizados |
-| `node src/seed.js --forcar` | volta o catálogo de exemplo e apaga os pedidos |
+```bash
+npm run dev
+```
 
-## Estrutura
+## Estrutura do projeto (MVC)
 
 ```
-sistema-gestao-vendas/
-├── server.js                    sobe o servidor
-├── data/                        onde os dados ficam salvos
+gestao-vendas/
+├── server.js                        ponto de entrada, configura o Express
+├── data/                            "banco de dados" em JSON
 │   ├── produtos.json
 │   └── pedidos.json
 ├── src/
-│   ├── app.js                   configuração do Express
-│   ├── config.js                caminhos, porta e URL da ViaCEP
-│   ├── erros.js                 erros próprios do sistema
-│   ├── seed.js                  carga inicial de dados
-│   ├── models/                  as classes do sistema
+│   ├── models/                      Model: classes e acesso aos arquivos JSON
 │   │   ├── Produto.js
-│   │   ├── ProdutoPerecivel.js
-│   │   ├── ProdutoDigital.js
-│   │   ├── ItemPedido.js
-│   │   ├── Pedido.js
-│   │   └── criarProduto.js
-│   ├── repositories/            leitura e gravação dos arquivos JSON
-│   ├── services/                regras de negócio e consulta de CEP
-│   ├── routes/                  rotas da API
-│   └── utils/validadores.js     validações de preço, quantidade, CEP etc.
-├── cli/index.js                 menu do terminal
-├── public/                      front-end servido pelo Express
-└── tests/                       testes automatizados
+│   │   └── Pedido.js
+│   ├── controllers/                 Controller: regras e respostas da API
+│   │   ├── produtoController.js
+│   │   ├── pedidoController.js
+│   │   └── cepController.js
+│   └── routes/                      rotas da API
+│       ├── produtoRoutes.js
+│       ├── pedidoRoutes.js
+│       └── cepRoutes.js
+└── public/                          View: front-end
+    ├── index.html
+    ├── css/style.css
+    └── js/app.js
 ```
 
-A ideia da divisão é que cada parte só converse com a de baixo:
+## Endpoints da API
+
+Todas as respostas são em JSON.
+
+### Produtos
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| GET | `/api/produtos` | lista todos os produtos |
+| GET | `/api/produtos/:id` | busca um produto pelo id |
+| POST | `/api/produtos` | cadastra um produto |
+| PUT | `/api/produtos/:id` | atualiza um produto |
+| DELETE | `/api/produtos/:id` | exclui um produto |
+
+Exemplo de cadastro:
 
 ```
-navegador ou terminal -> rotas / CLI -> services -> models -> repositories -> arquivos JSON
-```
+POST /api/produtos
+Content-Type: application/json
 
-Foi assim que consegui usar as mesmas regras de negócio na API e na CLI sem
-repetir código.
-
-## POO
-
-As classes ficam em `src/models`.
-
-```
-Produto
- ├── ProdutoPerecivel
- └── ProdutoDigital
-
-Pedido -> ItemPedido
-```
-
-**Encapsulamento.** Os atributos são campos privados (`#preco`, `#estoque`) e só
-podem ser alterados pelos setters, que validam antes de gravar. Assim um preço
-negativo nunca chega ao arquivo JSON:
-
-```js
-set preco(valor) {
-  this.#preco = validarPreco(valor);
+{
+  "nome": "Mouse sem fio",
+  "preco": 45.90,
+  "categoria": "Eletrônicos",
+  "estoque": 10,
+  "desconto": 0
 }
 ```
 
-**Herança.** `ProdutoPerecivel` e `ProdutoDigital` estendem `Produto` e chamam
-`super()` no construtor. O perecível acrescenta a validade, o digital acrescenta
-a URL de download e a taxa da plataforma.
-
-**Polimorfismo.** O método `calcularPrecoFinal()` existe nas três classes com
-regras diferentes. Usando um produto de R$ 100,00 em cada caso:
-
-| Classe | Regra | Resultado |
-| --- | --- | --- |
-| `Produto` com 10% de desconto | tira o desconto do produto | R$ 90,00 |
-| `ProdutoPerecivel` vencendo em 120 dias | não muda nada | R$ 100,00 |
-| `ProdutoPerecivel` vencendo em 2 dias | 30% a mais de desconto | R$ 70,00 |
-| `ProdutoDigital` com taxa de 10% | soma a taxa da plataforma | R$ 110,00 |
-
-O mesmo acontece com `descrever()` e `temEstoquePara()`. Quem usa não precisa
-saber o tipo, como na listagem da CLI:
-
-```js
-for (const produto of produtos) {
-  console.log(`#${produto.id} ${produto.descrever()}`);
-}
-```
-
-A função `criarProduto()` é a única parte do sistema que conhece as três classes.
-Ela olha o campo `tipo` do JSON e monta o objeto certo.
-
-## Validações
-
-Ficam em `src/utils/validadores.js` e são usadas pela API, pela CLI e pelos testes.
-
-* **preço**: número maior que zero, aceita `19.90` e `19,90`
-* **quantidade**: número inteiro maior que zero
-* **estoque**: número inteiro maior ou igual a zero
-* **desconto**: número entre 0 e 100
-* **CEP**: 8 dígitos depois de tirar a máscara, e recusa sequências como `00000000`
-* **validade**: formato AAAA-MM-DD e data que existe no calendário
-* **categoria**: precisa estar na lista de categorias aceitas
-
-Também tem as regras de negócio: não pode repetir o nome de um produto, o pedido
-não fecha sem itens nem sem endereço, não vende mais do que tem em estoque e
-produto vencido não pode ser vendido.
-
-## Operações assíncronas
-
-A consulta de CEP fica em `src/services/cepService.js`, com `async/await` e
-`try/catch`. Se der erro de rede ou o CEP não existir, o serviço lança um erro
-próprio e a API devolve o status certo (400, 404 ou 502).
-
-No fechamento do pedido eu uso `Promise.all`, porque buscar o catálogo e
-consultar o CEP não dependem um do outro:
-
-```js
-const [produtos, endereco] = await Promise.all([
-  this.produtoService.listar(),
-  buscarCep(dados.cep)
-]);
-```
-
-A leitura e a gravação dos arquivos usam `fs/promises`, então tudo na camada de
-dados também é assíncrono.
-
-## API
-
-Base: `http://localhost:3000/api`
-
-| Método | Rota | Descrição |
-| --- | --- | --- |
-| GET | `/produtos` | lista o catálogo, aceita `?termo=`, `?categoria=` e `?tipo=` |
-| GET | `/produtos/:id` | um produto |
-| POST | `/produtos` | cadastra |
-| PUT | `/produtos/:id` | atualiza |
-| DELETE | `/produtos/:id` | exclui |
-| GET | `/pedidos` | histórico de pedidos |
-| POST | `/pedidos` | fecha um pedido e salva no JSON |
-| PATCH | `/pedidos/:id/cancelar` | cancela |
-| GET | `/cep/:cep` | consulta o endereço na ViaCEP |
-| GET | `/relatorios/media-precos` | média, soma, menor e maior preço |
-| GET | `/relatorios/media-por-categoria` | média por categoria |
-| GET | `/relatorios/dashboard` | faturamento, ticket médio e ranking |
-
-Exemplo de pedido:
-
-```bash
-curl -X POST http://localhost:3000/api/pedidos \
-  -H "Content-Type: application/json" \
-  -d '{"cliente":"Maria Souza","cep":"01001-000","numero":"100","desconto":10,
-       "itens":[{"produtoId":1,"quantidade":2}]}'
-```
-
-Quando algo dá errado a resposta vem assim:
+Resposta (201):
 
 ```json
-{ "erro": "O preço deve ser maior que zero." }
+{
+  "id": 9,
+  "nome": "Mouse sem fio",
+  "preco": 45.9,
+  "categoria": "Eletrônicos",
+  "estoque": 10,
+  "desconto": 0,
+  "precoFinal": 45.9
+}
 ```
 
-## CLI
-
-```bash
-npm run cli
-```
+Exemplo de atualização (pode mandar só os campos que quer mudar):
 
 ```
-  1. Cadastrar novo produto
-  2. Listar produtos cadastrados
-  3. Calcular média de preços
-  4. Registrar pedido
-  5. Listar pedidos salvos
-  6. Resumo de vendas
-  0. Sair
+PUT /api/produtos/9
+Content-Type: application/json
+
+{ "preco": 39.90, "desconto": 10 }
 ```
 
-As opções 1 a 4 são as que o enunciado pede. A CLI usa os mesmos serviços da API,
-então uma coisa cadastrada no terminal aparece no navegador na hora.
+### Pedidos
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| GET | `/api/pedidos` | lista todos os pedidos |
+| GET | `/api/pedidos/:id` | busca um pedido pelo id |
+| POST | `/api/pedidos` | cria um pedido (e baixa o estoque) |
+| PUT | `/api/pedidos/:id` | atualiza o status, cliente ou endereço |
+| DELETE | `/api/pedidos/:id` | exclui o pedido (devolve os itens ao estoque) |
+
+Exemplo de criação:
+
+```
+POST /api/pedidos
+Content-Type: application/json
+
+{
+  "cliente": "Maria Souza",
+  "endereco": "Praça da Sé - São Paulo/SP",
+  "itens": [
+    { "produtoId": 1, "quantidade": 2 },
+    { "produtoId": 4, "quantidade": 1 }
+  ]
+}
+```
+
+Resposta (201):
+
+```json
+{
+  "id": 1,
+  "cliente": "Maria Souza",
+  "endereco": "Praça da Sé - São Paulo/SP",
+  "itens": [
+    { "produtoId": 1, "nome": "Arroz 5kg", "precoUnitario": 28.9, "quantidade": 2, "subtotal": 57.8 },
+    { "produtoId": 4, "nome": "Detergente 500ml", "precoUnitario": 3.2, "quantidade": 1, "subtotal": 3.2 }
+  ],
+  "total": 61,
+  "status": "pendente",
+  "data": "2026-08-31T11:34:06.275Z"
+}
+```
+
+Exemplo de mudança de status:
+
+```
+PUT /api/pedidos/1
+Content-Type: application/json
+
+{ "status": "pago" }
+```
+
+### CEP
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| GET | `/api/cep/:cep` | consulta o endereço na ViaCEP |
+
+Quando algo dá errado a API responde com o código HTTP certo e um JSON no
+formato `{ "erro": "mensagem explicando" }` (400 para dados inválidos e 404
+quando não encontra).
 
 ## Front-end
 
-Continua sendo HTML, CSS e JavaScript puro, mas agora é servido pelo próprio
-Express e dividido em módulos. Como usa `import`/`export` e chama a API, precisa
-ser aberto pelo endereço `http://localhost:3000`, e não com duplo clique no
-arquivo.
+O front-end (pasta `public`) tem quatro telas:
 
-São cinco abas: catálogo com busca e filtro, carrinho com consulta de CEP e
-fechamento do pedido, histórico de pedidos, cadastro de produtos e um dashboard
-com os números das vendas.
+- **Catálogo**: lista os produtos com busca por nome e botão de adicionar ao
+  carrinho.
+- **Carrinho**: mostra os itens escolhidos, permite mudar a quantidade e
+  finalizar o pedido informando o cliente e o CEP.
+- **Pedidos**: lista os pedidos feitos, permite mudar o status e excluir.
+- **Gerenciar Produtos**: formulário de cadastro/edição e tabela com todos os
+  produtos, com botões de editar e excluir.
 
-## Testes
+Tudo é feito chamando a API com `fetch`, então qualquer alteração aparece na
+tela logo em seguida.
 
-```bash
-npm test
-```
+## Vídeo de apresentação
 
-São 30 testes usando o `node:test`, que já vem com o Node:
-
-* `validadores.test.js`: preço, quantidade, estoque, desconto, CEP, data e categoria
-* `produtos.test.js`: herança, polimorfismo, encapsulamento e controle de estoque
-* `pedidos.test.js`: cálculo do pedido, gravação no JSON, baixa de estoque e cancelamento
-* `api.test.js`: rotas da API, incluindo os erros 400 e 404
-
-Os testes usam pastas temporárias e uma função falsa no lugar da consulta de CEP,
-então não mexem em `data/` e não dependem da internet.
-
-## Funcionalidades extras
-
-Além do que foi pedido, coloquei:
-
-* desconto automático nos perecíveis conforme a validade chega perto (5% a 15 dias,
-  15% a 7 dias e 30% a 3 dias), e produto vencido fica bloqueado para venda
-* produtos digitais, que não têm estoque e pagam taxa da plataforma
-* carrinho de compras no front, com controle de quantidade
-* cadastro, edição e exclusão de produtos pela web
-* dashboard com faturamento, ticket médio, produto mais vendido e gráfico por categoria
-* cancelamento de pedido, que tira a venda dos relatórios
-
-## Onde está cada item da atividade
-
-| Item | Onde |
-| --- | --- |
-| Projeto Node.js | `package.json`, `server.js` |
-| Cadastrar produtos via terminal | `cli/index.js`, opção 1 |
-| Listar produtos | `cli/index.js`, opção 2 |
-| Média de preços | `cli/index.js` opção 3 e `produtoService.calcularMediaDePrecos()` |
-| Salvar pedidos em JSON | `cli/index.js` opção 4 e `PedidoRepository` |
-| Classes com herança e polimorfismo | `src/models/` |
-| Validação de preço, quantidade e CEP | `src/utils/validadores.js` |
-| Promises e async/await com a API de CEP | `src/services/cepService.js` e `pedidoService.criar()` |
-| Front-end integrado ao back-end | `public/js/api.js` consumindo `src/routes/` |
-
-## Tecnologias
-
-Node.js, Express, JavaScript ES2022 (classes e módulos), `fs/promises`,
-`readline/promises`, `node:test`, API ViaCEP, HTML e CSS.
+Link: (colocar aqui o link do vídeo no YouTube)

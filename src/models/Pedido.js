@@ -1,128 +1,45 @@
-import { ItemPedido } from './ItemPedido.js';
-import { ValidacaoError } from '../erros.js';
-import { validarCep, validarPercentual, validarTexto } from '../utils/validadores.js';
+const fs = require('fs');
+const path = require('path');
 
-export const STATUS = ['aberto', 'confirmado', 'cancelado'];
+const arquivo = path.join(__dirname, '..', '..', 'data', 'pedidos.json');
 
-export class Pedido {
-  #cliente;
-  #desconto;
-  #status;
-
-  constructor({
-    id = null,
-    cliente,
-    endereco = null,
-    itens = [],
-    desconto = 0,
-    status = 'aberto',
-    criadoEm = new Date().toISOString()
-  }) {
+class Pedido {
+  constructor(id, cliente, endereco, itens, total, status, data) {
     this.id = id;
     this.cliente = cliente;
     this.endereco = endereco;
-    this.desconto = desconto;
+    this.itens = itens;
+    this.total = total;
     this.status = status;
-    this.criadoEm = criadoEm;
-    this.itens = itens.map((item) => (item instanceof ItemPedido ? item : new ItemPedido(item)));
+    this.data = data;
   }
 
-  get cliente() {
-    return this.#cliente;
-  }
-
-  set cliente(valor) {
-    this.#cliente = validarTexto(valor, 'cliente', 3, 80);
-  }
-
-  get desconto() {
-    return this.#desconto;
-  }
-
-  set desconto(valor) {
-    this.#desconto = validarPercentual(valor, 'desconto do pedido');
-  }
-
-  get status() {
-    return this.#status;
-  }
-
-  set status(valor) {
-    const texto = String(valor ?? '').toLowerCase();
-    if (!STATUS.includes(texto)) {
-      throw new ValidacaoError(`Status inválido: ${valor}. Use ${STATUS.join(', ')}.`);
+  static listarTodos() {
+    if (!fs.existsSync(arquivo)) {
+      return [];
     }
-    this.#status = texto;
+    const dados = JSON.parse(fs.readFileSync(arquivo, 'utf-8'));
+    return dados.map(p => new Pedido(p.id, p.cliente, p.endereco, p.itens, p.total, p.status, p.data));
   }
 
-  definirEndereco(endereco) {
-    this.endereco = {
-      cep: validarCep(endereco.cep),
-      logradouro: endereco.logradouro ?? '',
-      bairro: endereco.bairro ?? '',
-      cidade: endereco.cidade ?? '',
-      uf: endereco.uf ?? '',
-      numero: endereco.numero ? String(endereco.numero).trim() : ''
-    };
+  static salvarTodos(pedidos) {
+    fs.writeFileSync(arquivo, JSON.stringify(pedidos, null, 2));
   }
 
-  adicionarItem(produto, quantidade = 1) {
-    const item = ItemPedido.deProduto(produto, quantidade);
-    const existente = this.itens.find((i) => i.produtoId === item.produtoId);
-    const total = existente ? existente.quantidade + item.quantidade : item.quantidade;
+  static buscarPorId(id) {
+    return Pedido.listarTodos().find(p => p.id === id);
+  }
 
-    if (!produto.temEstoquePara(total)) {
-      throw new ValidacaoError(`Estoque insuficiente para ${produto.nome}.`);
+  static proximoId() {
+    const pedidos = Pedido.listarTodos();
+    let maior = 0;
+    for (const p of pedidos) {
+      if (p.id > maior) {
+        maior = p.id;
+      }
     }
-
-    if (existente) {
-      existente.quantidade = total;
-    } else {
-      this.itens.push(item);
-    }
-  }
-
-  get quantidadeDeItens() {
-    return this.itens.reduce((soma, item) => soma + item.quantidade, 0);
-  }
-
-  calcularSubtotal() {
-    const total = this.itens.reduce((soma, item) => soma + item.calcularSubtotal(), 0);
-    return Math.round(total * 100) / 100;
-  }
-
-  calcularValorDoDesconto() {
-    const valor = (this.calcularSubtotal() * this.desconto) / 100;
-    return Math.round(valor * 100) / 100;
-  }
-
-  calcularTotal() {
-    return Math.round((this.calcularSubtotal() - this.calcularValorDoDesconto()) * 100) / 100;
-  }
-
-  confirmar() {
-    if (this.itens.length === 0) {
-      throw new ValidacaoError('O pedido precisa de pelo menos um item.');
-    }
-    if (!this.endereco) {
-      throw new ValidacaoError('O pedido precisa de um endereço de entrega válido.');
-    }
-    this.status = 'confirmado';
-  }
-
-  paraJSON() {
-    return {
-      id: this.id,
-      cliente: this.cliente,
-      endereco: this.endereco,
-      itens: this.itens.map((item) => item.paraJSON()),
-      quantidadeDeItens: this.quantidadeDeItens,
-      subtotal: this.calcularSubtotal(),
-      desconto: this.desconto,
-      valorDesconto: this.calcularValorDoDesconto(),
-      total: this.calcularTotal(),
-      status: this.status,
-      criadoEm: this.criadoEm
-    };
+    return maior + 1;
   }
 }
+
+module.exports = Pedido;

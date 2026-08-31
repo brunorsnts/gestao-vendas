@@ -1,22 +1,10 @@
-import { ValidacaoError } from '../erros.js';
-import {
-  validarCategoria,
-  validarEstoque,
-  validarPercentual,
-  validarPreco,
-  validarQuantidade,
-  validarTexto
-} from '../utils/validadores.js';
+const fs = require('fs');
+const path = require('path');
 
-// Classe base do catálogo. ProdutoPerecivel e ProdutoDigital herdam dela.
-export class Produto {
-  #nome;
-  #preco;
-  #categoria;
-  #estoque;
-  #desconto;
+const arquivo = path.join(__dirname, '..', '..', 'data', 'produtos.json');
 
-  constructor({ id = null, nome, preco, categoria, estoque = 0, desconto = 0 }) {
+class Produto {
+  constructor(id, nome, preco, categoria, estoque, desconto) {
     this.id = id;
     this.nome = nome;
     this.preco = preco;
@@ -25,82 +13,37 @@ export class Produto {
     this.desconto = desconto;
   }
 
-  get nome() {
-    return this.#nome;
+  precoFinal() {
+    const valor = this.preco * (1 - this.desconto / 100);
+    return Number(valor.toFixed(2));
   }
 
-  set nome(valor) {
-    this.#nome = validarTexto(valor, 'nome', 2, 80);
-  }
-
-  get preco() {
-    return this.#preco;
-  }
-
-  set preco(valor) {
-    this.#preco = validarPreco(valor);
-  }
-
-  get categoria() {
-    return this.#categoria;
-  }
-
-  set categoria(valor) {
-    this.#categoria = validarCategoria(valor);
-  }
-
-  get estoque() {
-    return this.#estoque;
-  }
-
-  set estoque(valor) {
-    this.#estoque = validarEstoque(valor);
-  }
-
-  get desconto() {
-    return this.#desconto;
-  }
-
-  set desconto(valor) {
-    this.#desconto = validarPercentual(valor);
-  }
-
-  get tipo() {
-    return 'produto';
-  }
-
-  calcularPrecoFinal() {
-    return Math.round(this.preco * (1 - this.desconto / 100) * 100) / 100;
-  }
-
-  descrever() {
-    const preco = this.calcularPrecoFinal().toFixed(2).replace('.', ',');
-    return `[${this.categoria}] ${this.nome} por R$ ${preco} (${this.estoque} em estoque)`;
-  }
-
-  temEstoquePara(quantidade) {
-    return this.estoque >= validarQuantidade(quantidade);
-  }
-
-  baixarEstoque(quantidade) {
-    const qtd = validarQuantidade(quantidade);
-    if (!this.temEstoquePara(qtd)) {
-      throw new ValidacaoError(`Estoque insuficiente para ${this.nome}. Disponível: ${this.estoque}.`);
+  static listarTodos() {
+    if (!fs.existsSync(arquivo)) {
+      return [];
     }
-    this.estoque = this.estoque - qtd;
+    const dados = JSON.parse(fs.readFileSync(arquivo, 'utf-8'));
+    return dados.map(p => new Produto(p.id, p.nome, p.preco, p.categoria, p.estoque, p.desconto));
   }
 
-  paraJSON() {
-    return {
-      id: this.id,
-      tipo: this.tipo,
-      nome: this.nome,
-      preco: this.preco,
-      categoria: this.categoria,
-      estoque: this.estoque,
-      desconto: this.desconto,
-      precoFinal: this.calcularPrecoFinal(),
-      descricao: this.descrever()
-    };
+  static salvarTodos(produtos) {
+    fs.writeFileSync(arquivo, JSON.stringify(produtos, null, 2));
+  }
+
+  static buscarPorId(id) {
+    return Produto.listarTodos().find(p => p.id === id);
+  }
+
+  static proximoId() {
+    const produtos = Produto.listarTodos();
+    let maior = 0;
+    for (const p of produtos) {
+      if (p.id > maior) {
+        maior = p.id;
+      }
+    }
+    return maior + 1;
   }
 }
+
+module.exports = Produto;
